@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Debate Trainer — CER (Claim • Evidence • Reasoning)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+  /* ========= DESIGN TOKENS ========= */
+  :root{
+    --primary-300:#F9C97A; --primary-500:#F4A329; --primary-700:#B45309;
+    --secondary-300:#7EDAD6; --secondary-500:#2BB6B4; --secondary-700:#0F766E;
+    --accent-300:#F49DB8; --accent-500:#E8467B; --accent-700:#A61E4D;
+    --bg:#FFF7F2; --surface:#FFFFFF; --surface-alt:#F5F7FA; --border:#E6E9EF;
+    --text:#1F2937; --text-2:#4B5563; --text-muted:#6B7280; --text-inverse:#FFFFFF;
+
+    --radius: 16px;
+    --shadow: 0 8px 24px rgba(31,41,55,0.08);
+    --shadow-sm: 0 4px 12px rgba(31,41,55,0.06);
+    --transition: 180ms ease;
+    --container: 1200px;
+  }
+
+  /* ========= BASE ========= */
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family: Inter, Nunito, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-size:16px; line-height:1.5;
+  }
+  h1{ font-size:32px; margin:0 0 8px; font-weight:600; }
+  h2{ font-size:24px; margin:0 0 8px; font-weight:600; }
+  h3{ font-size:20px; margin:16px 0 8px; font-weight:600; }
+  p{ margin:0 0 12px; color:var(--text-2); }
+  a{ color:var(--secondary-700); text-decoration:none; }
+  a:hover{ text-decoration:underline; }
+
+  .container{ max-width: var(--container); margin: 0 auto; padding: 24px; }
+  .card{
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px;
+  }
+
+  header.nav{
+    background:linear-gradient(135deg, var(--primary-300), var(--secondary-300));
+    border-bottom: 1px solid var(--border);
+  }
+  header .wrap{
+    max-width: var(--container); margin: 0 auto; padding: 18px 24px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--text);
+  }
+  .brand{ display:flex; align-items:center; gap:10px; font-weight:600; }
+  .brand .logo{
+    width:36px; height:36px; border-radius:10px;
+    background: linear-gradient(135deg, var(--primary-500), var(--secondary-500));
+    box-shadow: var(--shadow-sm);
+    display:grid; place-items:center; color:var(--text-inverse); font-weight:600;
+  }
+
+  /* Buttons */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    gap:8px; height:40px; padding:0 14px; border-radius:12px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    cursor:pointer; transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+    font-weight:600;
+  }
+  .btn:hover{ box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+  .btn:focus-visible{ outline:3px solid rgba(37,99,235,.35); outline-offset:2px; }
+  .btn.primary{ background:var(--primary-500); color:var(--text-inverse); border-color:transparent; }
+  .btn.primary:hover{ background:var(--primary-700); }
+  .btn.secondary{ background:var(--secondary-500); color:var(--text-inverse); border-color:transparent; }
+  .btn.secondary:hover{ background:var(--secondary-700); }
+  .btn.ghost{ background:transparent; }
+
+  .grid{ display:grid; gap:20px; }
+  @media(min-width: 800px){
+    .grid-2{ grid-template-columns: 1fr 1fr; }
+    .grid-3{ grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .section{ margin: 18px 0; }
+  .muted{ color:var(--text-muted); }
+  .badge{
+    display:inline-block; font-size:12px; font-weight:600; letter-spacing:.3px;
+    padding:4px 10px; border-radius: 999px; background:var(--surface-alt); border:1px solid var(--border); color:var(--text-2);
+  }
+  .pill{
+    border-radius: 999px; padding:6px 12px; background:var(--surface-alt); border:1px solid var(--border);
+  }
+
+  /* Topic tiles */
+  .topic-tile{
+    border:1px solid var(--border); background: var(--surface);
+    border-radius: var(--radius); padding:16px; display:flex; gap:12px; align-items:flex-start;
+    transition: box-shadow var(--transition), transform var(--transition), border-color var(--transition);
+    cursor:pointer; min-height:100px;
+  }
+  .topic-tile:hover{ box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+  .topic-dot{ width:12px; height:12px; border-radius:50%; background:var(--secondary-500); margin-top:6px; flex:0 0 12px; }
+  .topic-title{ font-weight:600; color:var(--text); }
+  .topic-sub{ color:var(--text-muted); font-size:14px; }
+
+  /* Stage layout */
+  .stage-title{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+  .stage-controls{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+
+  /* Classification board */
+  .arg-card{ border:1px solid var(--border); border-radius:12px; padding:14px; background:var(--surface); }
+  .arg-prompt{ font-size:18px; font-weight:600; color:var(--text); }
+  .classify-buttons{ display:flex; gap:10px; margin-top:12px; }
+  .columns{ display:grid; gap:16px; margin-top:16px; }
+  @media(min-width: 900px){ .columns{ grid-template-columns: 1fr 1fr; } }
+  .column{
+    border:1px dashed var(--border); border-radius:12px; padding:12px; background:#fff; min-height:120px;
+  }
+  .col-title{ font-weight:600; margin-bottom:8px; }
+  .col-item{
+    background: var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:8px 10px; margin:6px 0;
+    display:flex; gap:8px; align-items:flex-start;
+  }
+  .chip{ font-size:12px; background:var(--secondary-300); color:#0b3b3a; border-radius:999px; padding:2px 8px; font-weight:600; }
+
+  /* Ordering cards */
+  .order-card{ border:1px solid var(--border); border-radius:12px; padding:14px; background:#fff; box-shadow: var(--shadow-sm); }
+  .order-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .order-select{ border:1px solid var(--border); border-radius:10px; padding:6px 10px; background:var(--surface-alt); }
+  .ev{ color:var(--text-2); margin-top:6px; }
+  .claim{ margin-top:6px; font-weight:600; color:var(--secondary-700); }
+
+  /* Practice scene */
+  .practice-grid{ display:grid; gap:18px; }
+  @media(min-width: 1000px){ .practice-grid{ grid-template-columns: 1.2fr .8fr; } }
+  .counter-card{ border:2px solid var(--accent-300); background:#fff; border-radius:14px; padding:16px; }
+  .my-ordered{ border:1px solid var(--border); border-radius:14px; padding:16px; background:#fff; }
+  .progress{ height:8px; background:var(--surface-alt); border-radius:999px; overflow:hidden; }
+  .progress > div{ height:100%; background:linear-gradient(90deg, var(--secondary-500), var(--primary-500)); width:0%; transition:width var(--transition); }
+
+  /* Help/Scaffold */
+  .toggle{ display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; background:var(--surface); border:1px solid var(--border); }
+  .help{ display:none; margin-top:10px; border-left:4px solid var(--secondary-500); padding-left:12px; color:var(--text-2); }
+  .show .help{ display:block; }
+
+  /* Answer-key colors (after Stage 1 complete) */
+  .correct { border-color:#24a148 !important; background:#eefaf0 !important; }
+  .incorrect { border-color:#d92d20 !important; background:#fff1f1 !important; }
+  .answer-key-note { margin-top:10px; font-size:14px; color:var(--text-2); }
+
+  /* Ensure full arguments wrap (no truncation) */
+  .arg-prompt, .counter-card h3, .col-item, .order-card { word-wrap: break-word; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo">CER</div>
+        <div>
+          <div>Debate Trainer</div>
+          <div class="muted" style="font-size:13px">Claim • Evidence • Reasoning</div>
+        </div>
+      </div>
+      <div class="stage-controls">
+        <span class="badge" id="topicBadge">No topic</span>
+        <button class="btn ghost" id="resetBtn" title="Reset current topic">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- LANDING -->
+    <section id="landing" class="card">
+      <div class="stage-title">
+        <h1>Choose a topic</h1>
+        <div class="stage-controls">
+          <label class="toggle"><input type="checkbox" id="scaffoldToggle"> <span>Scaffold steps (Counter → Evidence+Claim)</span></label>
+          <label class="toggle"><input type="checkbox" id="shuffleToggle" checked> <span>Shuffle arguments</span></label>
+        </div>
+      </div>
+
+      <div class="section"><p>Select a debate topic. You can also use the dropdown.</p></div>
+      <div id="topicGrid" class="grid grid-3 section"></div>
+
+      <div class="section card" style="margin-top:18px">
+        <label for="topicSelect" class="muted">Or choose from list:</label><br/>
+        <select id="topicSelect" class="order-select" style="min-width: 320px; margin-top:8px;"></select>
+        <button class="btn primary" id="startBtn" style="margin-left:8px">Start</button>
+      </div>
+    </section>
+
+    <!-- STAGE 1: CLASSIFY -->
+    <section id="classify" class="card" style="display:none">
+      <div class="stage-title">
+        <h2>Stage 1 — Classify the argument</h2>
+        <div class="stage-controls">
+          <button class="btn ghost" id="backToLanding">← Topics</button>
+          <button class="btn secondary" id="skipBtn">Skip</button>
+        </div>
+      </div>
+      <div class="muted" style="margin-bottom:10px">Read the argument. Decide: <b>FOR</b> or <b>AGAINST</b> the topic statement.</div>
+      <div class="arg-card" id="classifyCard">
+        <div class="arg-prompt" id="argPrompt">Argument text here…</div>
+        <div class="classify-buttons">
+          <button class="btn success" id="btnFor">FOR</button>
+          <button class="btn error" id="btnAgainst">AGAINST</button>
+        </div>
+        <div id="helpBlock" class="help"></div>
+      </div>
+
+      <div class="columns">
+        <div class="column">
+          <div class="col-title">Collected FOR</div>
+          <div id="colFor"></div>
+        </div>
+        <div class="column">
+          <div class="col-title">Collected AGAINST</div>
+          <div id="colAgainst"></div>
+        </div>
+      </div>
+
+      <div class="section" style="display:flex; gap:10px; justify-content:flex-end">
+        <button class="btn" id="restartClassify">Restart</button>
+        <button class="btn primary" id="toOrdering" disabled>Continue →</button>
+      </div>
+    </section>
+
+    <!-- STAGE 2: ORDERING -->
+    <section id="ordering" class="card" style="display:none">
+      <div class="stage-title">
+        <h2>Stage 2 — Choose a side and order your case</h2>
+        <div class="stage-controls"><button class="btn ghost" id="backToClassify">← Back</button></div>
+      </div>
+      <div class="section">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span class="muted">Work with:</span>
+          <button class="btn success" id="pickFor">FOR</button>
+          <button class="btn error" id="pickAgainst">AGAINST</button>
+          <span class="muted">Assign each card a position (1 = strongest).</span>
+        </div>
+      </div>
+      <div id="orderList" class="grid grid-2 section"></div>
+      <div class="section" style="display:flex; gap:10px; justify-content:flex-end">
+        <button class="btn" id="clearRanks">Clear ranks</button>
+        <button class="btn primary" id="lockOrder" disabled>Done — Lock order →</button>
+      </div>
+    </section>
+
+    <!-- STAGE 3: PRACTICE -->
+    <section id="practice" class="card" style="display:none">
+      <div class="stage-title">
+        <h2>Stage 3 — Practice the debate</h2>
+        <div class="stage-controls"><button class="btn ghost" id="backToOrdering">← Back</button></div>
+      </div>
+
+      <div class="practice-grid">
+        <div class="counter-card" id="counterPane">
+          <div class="pill" id="roundLabel">Round A — Counter-argument first</div>
+          <h3 id="counterArg">Counter-argument appears here…</h3>
+          <div id="counterEV" class="ev" style="display:none"></div>
+          <div style="display:flex; gap:10px; margin-top:10px;">
+            <button class="btn secondary" id="revealBtn">Reveal Evidence + Claim</button>
+            <button class="btn primary" id="nextCounter">Next</button>
+          </div>
+          <div class="progress" style="margin-top:12px;"><div id="progBar"></div></div>
+        </div>
+
+        <div class="my-ordered">
+          <div class="pill">Your ordered case</div>
+          <div id="orderedList" class="section"></div>
+        </div>
+      </div>
+
+      <div class="section" style="display:flex; gap:10px; justify-content:flex-end">
+        <button class="btn" id="restartAll">Restart topic</button>
+        <button class="btn primary" id="toLanding">Choose another topic</button>
+      </div>
+    </section>
+
+    <footer>© Debate Trainer • CER • built for classroom speaking practice</footer>
+  </main>
+
+<script>
+/* =========================================================
+   FULL DATABASE (10 topics) — already embedded
+   =======================================================*/
+const DB = {
+  "meta": { "version": "1.1", "language": "en", "notes": "Full-sentence arguments for classroom use. CER with simple, number-backed evidence." },
+  "topics": [
+    {
+      "id": "choice_all_classes",
+      "statement": "Should students be allowed to choose all their own classes?",
+      "pro": [
+        {
+          "arg": "When students can choose some of their classes, they feel more control and work harder.",
+          "claim": "Student choice increases motivation and engagement.",
+          "evidence": "A review of 36 studies with 9,433 students found clear gains in motivation when teachers increased student autonomy.",
+          "reasoning": "People try more when the work feels like their own choice.",
+          "source": "Education meta-analysis (motivation & autonomy)"
+        },
+        {
+          "arg": "Career or technical study paths help students finish school and prepare for jobs.",
+          "claim": "Career-focused pathways improve completion and readiness.",
+          "evidence": "In the U.S., CTE 'concentrators' graduate on time about 10–15 percentage points more than average students.",
+          "reasoning": "When school feels useful for the future, students stay and succeed.",
+          "source": "U.S. CTE reports"
+        },
+        {
+          "arg": "Choosing subjects is good practice for adult life, where people plan their own work and time.",
+          "claim": "Choice helps students learn responsibility.",
+          "evidence": "The brain area for planning and self-control continues to mature into the mid-20s, so guided practice in decision-making is helpful in school.",
+          "reasoning": "Regular, supported choices build real life skills.",
+          "source": "Adolescent development overviews"
+        },
+        {
+          "arg": "Flexible programs let students follow a clear pathway instead of taking classes they will never use.",
+          "claim": "Choice can make learning time more efficient.",
+          "evidence": "Planned course sequences help students reach required skills sooner and move faster to next steps.",
+          "reasoning": "Direct routes match goals better than one-size-fits-all timetables.",
+          "source": "Pathway/sequence summaries"
+        },
+        {
+          "arg": "Students have different strengths, so they should grow in areas where they are talented.",
+          "claim": "Choice respects individual talents.",
+          "evidence": "Large school surveys show very high elective participation; most students join at least one activity they choose.",
+          "reasoning": "People improve fastest when they follow their interests and strengths.",
+          "source": "School activity surveys"
+        }
+      ],
+      "con": [
+        {
+          "arg": "If everything is optional, many teenagers avoid hard subjects like advanced math or science.",
+          "claim": "Total freedom can create knowledge gaps.",
+          "evidence": "Across systems, participation in advanced math is low or falling; many students skip difficult courses.",
+          "reasoning": "Missing core subjects can close future doors in study and work.",
+          "source": "Math participation analyses"
+        },
+        {
+          "arg": "Students may choose only arts or only sports and graduate with very narrow knowledge.",
+          "claim": "Unlimited choice can unbalance education.",
+          "evidence": "Around 80% of employers say they want broad skills like writing, communication, and critical thinking.",
+          "reasoning": "General education builds transferable skills for many jobs.",
+          "source": "Employer surveys (skills)"
+        },
+        {
+          "arg": "Teenagers often change interests, so early narrow choices can cause regret later.",
+          "claim": "Teens are not ready to lock in one path.",
+          "evidence": "About 30% of students change their major within the first 3 years at college.",
+          "reasoning": "Keeping options open protects future choices.",
+          "source": "Higher-education data"
+        },
+        {
+          "arg": "When friends choose together, classes can split into separate groups who never mix.",
+          "claim": "Free choice can reduce social mixing.",
+          "evidence": "Studies show strong 'within-school' separation by course-taking patterns.",
+          "reasoning": "Mixed classes help students learn to work with different people.",
+          "source": "Course-tracking research"
+        },
+        {
+          "arg": "Schools cannot offer every class to everyone because of limited teachers and rooms.",
+          "claim": "It is hard and costly to manage.",
+          "evidence": "In 2024, about 74% of U.S. public schools reported problems filling teacher vacancies.",
+          "reasoning": "Timetables and staffing limits reduce real choice.",
+          "source": "School staffing surveys (2024)"
+        }
+      ]
+    },
+
+    {
+      "id": "ai_threat_or_benefit",
+      "statement": "Is AI (Artificial Intelligence) a bigger threat or benefit to humanity's future?",
+      "pro": [
+        {
+          "arg": "AI systems can take over dangerous or very boring tasks so fewer people get hurt at work.",
+          "claim": "AI improves safety by doing risky jobs.",
+          "evidence": "Industrial robots now perform hazardous inspections and repetitive tasks in many industries, reducing human exposure.",
+          "reasoning": "If machines do the risky parts, workers are safer.",
+          "source": "Industry safety reviews"
+        },
+        {
+          "arg": "AI can speed up medical and scientific discovery that helps everyone.",
+          "claim": "AI accelerates research and medicine.",
+          "evidence": "AlphaFold predicted over 200 million protein structures, which scientists use worldwide to study disease.",
+          "reasoning": "Faster knowledge can lead to new treatments.",
+          "source": "AlphaFold releases"
+        },
+        {
+          "arg": "AI tutoring and feedback tools can help students learn faster and more easily.",
+          "claim": "AI improves learning for some students.",
+          "evidence": "School pilots report up to about 9 percentage-point gains in math with AI-supported tutoring.",
+          "reasoning": "Personal help lifts results, especially for those who need support.",
+          "source": "Education field studies"
+        },
+        {
+          "arg": "AI can manage complex systems, like traffic lights or power grids, more efficiently than humans.",
+          "claim": "AI makes big systems run better.",
+          "evidence": "Energy and transport pilots show efficiency gains and fewer errors with AI control.",
+          "reasoning": "Better control reduces waste and delays.",
+          "source": "Energy/transport reports"
+        },
+        {
+          "arg": "AI tools let more people create music, images, and designs, even without expensive equipment.",
+          "claim": "AI opens new kinds of creativity.",
+          "evidence": "Surveys show more than half of creators under 35 already use AI tools in their work.",
+          "reasoning": "New tools allow new styles and more creators.",
+          "source": "Creative industry surveys"
+        }
+      ],
+      "con": [
+        {
+          "arg": "Many jobs could change or disappear as AI does more tasks.",
+          "claim": "AI puts a large number of jobs at risk.",
+          "evidence": "Across OECD countries, about 27–28% of jobs are in occupations with high automation risk.",
+          "reasoning": "Societies will need big reskilling efforts.",
+          "source": "OECD automation risk"
+        },
+        {
+          "arg": "If AI becomes very powerful, it may be difficult to control and could cause harm.",
+          "claim": "There is a small but serious risk of losing control.",
+          "evidence": "Expert surveys include a ≥10% chance of very bad outcomes if strong rules and testing are missing.",
+          "reasoning": "We need safety testing and clear laws before wide use.",
+          "source": "AI risk expert polls"
+        },
+        {
+          "arg": "AI can be unfair because it learns from biased data and repeats those patterns.",
+          "claim": "AI can make biased decisions that hurt people.",
+          "evidence": "In a famous court-risk tool, Black defendants were almost twice as likely to be wrongly labeled 'high risk.'",
+          "reasoning": "Biased data leads to biased results unless corrected.",
+          "source": "Algorithmic bias case studies"
+        },
+        {
+          "arg": "AI can be used for autonomous weapons or mass face recognition and tracking.",
+          "claim": "AI can reduce privacy and safety if abused.",
+          "evidence": "Global polls show around 60% of people oppose fully autonomous weapons; face recognition use is rising fast.",
+          "reasoning": "Powerful tech without rules threatens rights.",
+          "source": "Ipsos polling; policing reports"
+        },
+        {
+          "arg": "If people rely on AI for thinking, their own skills can become weaker.",
+          "claim": "Over-reliance on AI can harm critical thinking.",
+          "evidence": "Studies link heavy AI assistance during tasks to lower active reasoning and memory in users.",
+          "reasoning": "If AI always thinks for us, we practice less ourselves.",
+          "source": "Human-in-the-loop studies"
+        }
+      ]
+    },
+
+    {
+      "id": "ban_zoos",
+      "statement": "Should keeping animals in zoos be banned?",
+      "pro": [
+        {
+          "arg": "Many animals in zoos show stress behaviors that do not happen in the wild, like pacing again and again.",
+          "claim": "Captivity often causes stress and boredom.",
+          "evidence": "Reviews report common stereotypic behaviors; one tiger study found about 23% of daytime spent pacing.",
+          "reasoning": "Repeated stress signs mean welfare is low.",
+          "source": "Zoo welfare studies"
+        },
+        {
+          "arg": "Some large animals have shorter lives in captivity than in the wild.",
+          "claim": "Captivity can reduce lifespan for some species.",
+          "evidence": "Reports show lower life expectancy for zoo elephants compared with wild populations.",
+          "reasoning": "If basic health is worse, captivity is hard to defend.",
+          "source": "Elephant lifespan reports"
+        },
+        {
+          "arg": "Money used for cages would save more animals if used to protect wild habitats.",
+          "claim": "Habitat protection brings better value for money.",
+          "evidence": "Example comparison: about €1,000,000,000 for captive breeding vs. roughly €5,000,000 for key habitat actions for the same species.",
+          "reasoning": "With limited budgets, fund what helps the most animals.",
+          "source": "Conservation cost comparisons (2024)"
+        },
+        {
+          "arg": "Watching animals in small spaces does not always teach true animal behavior.",
+          "claim": "Zoo visits often give weak or misleading education.",
+          "evidence": "One study found only 38% of students showed positive learning after a zoo trip.",
+          "reasoning": "If learning impact is low, the education claim is weak.",
+          "source": "Field-trip outcomes"
+        },
+        {
+          "arg": "Most animals kept in zoos are not endangered; they are there mainly for people to look at.",
+          "claim": "Zoos often focus on display, not rescue.",
+          "evidence": "Estimates suggest only about 18% of zoo animals are endangered.",
+          "reasoning": "If most animals are not at risk, conservation value is limited.",
+          "source": "Captive collection analyses"
+        }
+      ],
+      "con": [
+        {
+          "arg": "Some species were saved from extinction by breeding in zoos and then returning to the wild.",
+          "claim": "Zoos can prevent extinctions.",
+          "evidence": "California condors rose to ~561 from near zero; black-footed ferrets were reintroduced from a handful of survivors.",
+          "reasoning": "Ex-situ breeding is a last-chance tool for some species.",
+          "source": "IUCN and agency reports"
+        },
+        {
+          "arg": "Injured or human-raised animals may not survive in the wild and need safe homes.",
+          "claim": "Zoos provide lifelong care for non-releasable animals.",
+          "evidence": "Wildlife rehab studies show low survival for some injuries after release.",
+          "reasoning": "Banning zoos removes this option for those animals.",
+          "source": "Rehabilitation studies"
+        },
+        {
+          "arg": "Well-designed programs can increase knowledge and support for nature protection.",
+          "claim": "Zoos can teach and inspire the public.",
+          "evidence": "A 2025 review found positive effects on knowledge and pro-conservation attitudes when quality was high.",
+          "reasoning": "Good teaching design matters.",
+          "source": "Education meta-analysis (2025)"
+        },
+        {
+          "arg": "Scientists can study animals closely in zoos and use that data to help wild populations.",
+          "claim": "Research access in zoos helps conservation plans.",
+          "evidence": "Data from managed settings guide care standards and recovery plans.",
+          "reasoning": "Better data leads to better protection.",
+          "source": "Conservation practice reviews"
+        },
+        {
+          "arg": "With more species at risk each year, we need all tools, including zoos that meet high welfare standards.",
+          "claim": "Removing zoos may weaken overall conservation.",
+          "evidence": "For example, about 41% of amphibians are threatened globally.",
+          "reasoning": "As threats rise, we need every effective option.",
+          "source": "Global Red List updates"
+        }
+      ]
+    },
+
+    {
+      "id": "mandatory_mindfulness",
+      "statement": "Should the school day include a mandatory mindfulness or meditation period?",
+      "pro": [
+        {
+          "arg": "Short daily mindfulness can lower student stress and improve mood.",
+          "claim": "Mindfulness reduces stress a little but meaningfully.",
+          "evidence": "School trials show small but real improvements (effects around 0.08–0.20).",
+          "reasoning": "A small gain across many students still matters.",
+          "source": "School mindfulness reviews"
+        },
+        {
+          "arg": "Mindfulness helps attention and working memory in some students.",
+          "claim": "Students can focus better after practice.",
+          "evidence": "Meta-analyses report improved attention/working memory in several programs.",
+          "reasoning": "Calmer minds learn better.",
+          "source": "Cognitive outcomes reviews"
+        },
+        {
+          "arg": "Teachers may feel less stress and the classroom may run more smoothly.",
+          "claim": "Programs can improve classroom climate.",
+          "evidence": "Large trials show teacher burnout can drop with training.",
+          "reasoning": "Calmer teachers support calmer rooms.",
+          "source": "Teacher trials"
+        },
+        {
+          "arg": "Sessions can be short and easy to fit into the timetable.",
+          "claim": "The practice is feasible in schools.",
+          "evidence": "Many programs use 10–20 minutes per day.",
+          "reasoning": "Brief routines are manageable.",
+          "source": "Program guides"
+        },
+        {
+          "arg": "Many students and teachers like the practice and want to continue.",
+          "claim": "Enjoyment supports use and impact.",
+          "evidence": "Program feedback often shows 70–80% positive engagement.",
+          "reasoning": "People do better when they like an activity.",
+          "source": "Program evaluations"
+        }
+      ],
+      "con": [
+        {
+          "arg": "Large, high-quality trials did not find big benefits for all students.",
+          "claim": "Results are mixed at scale.",
+          "evidence": "The MYRIAD trial (~6,000 students, 76 schools) found no overall mental-health benefit vs usual classes.",
+          "reasoning": "Impact depends on age, delivery, and fit.",
+          "source": "MYRIAD RCT"
+        },
+        {
+          "arg": "The minutes must come from somewhere, usually from core subjects.",
+          "claim": "The time cost may not be worth it in some schools.",
+          "evidence": "10–20 minutes daily is 50–100 minutes weekly, while average effects are small.",
+          "reasoning": "Schools must weigh benefits against lost time.",
+          "source": "Time-on-task analyses"
+        },
+        {
+          "arg": "Many teachers are not trained to teach mindfulness well.",
+          "claim": "Weak delivery reduces effects.",
+          "evidence": "Only ~31% of studies reported teacher training, which is a key success factor.",
+          "reasoning": "Training needs time and money.",
+          "source": "Implementation reviews"
+        },
+        {
+          "arg": "Forcing everyone can reduce buy-in and make some students restless.",
+          "claim": "Mindfulness works better when it is a choice.",
+          "evidence": "Preventive programs tend to work better with opt-in participants.",
+          "reasoning": "Voluntary use improves attention and effort.",
+          "source": "Education reporting"
+        },
+        {
+          "arg": "Some families see meditation as spiritual or religious and may object to a mandate.",
+          "claim": "Mandatory programs can conflict with beliefs.",
+          "evidence": "Policies suggest opt-out options and secular framing to avoid conflict.",
+          "reasoning": "Respect for families is important in public schools.",
+          "source": "Program policy notes"
+        }
+      ]
+    },
+
+    {
+      "id": "video_games_harm_or_good",
+      "statement": "Do video games cause more harm than good?",
+      "pro": [
+        {
+          "arg": "A small but real number of players develop problem gaming that hurts school, sleep, or health.",
+          "claim": "Gaming addiction is a risk for a minority.",
+          "evidence": "Youth prevalence of Gaming Disorder is often about 1–5% across studies.",
+          "reasoning": "Harm is serious for this group even if most players are fine.",
+          "source": "WHO and prevalence studies"
+        },
+        {
+          "arg": "Playing many violent games can slowly increase aggressive thoughts and feelings.",
+          "claim": "Violent games are linked to small increases in aggression.",
+          "evidence": "Multiple meta-analyses find small but significant effects.",
+          "reasoning": "Repeated violent play may desensitize some players.",
+          "source": "Aggression meta-analyses"
+        },
+        {
+          "arg": "Long hours of gaming mean lots of sitting and little movement.",
+          "claim": "Heavy gaming time is bad for physical health.",
+          "evidence": "Public-health reviews link heavy screen time to higher obesity risk in youth.",
+          "reasoning": "Sitting replaces activity and sport.",
+          "source": "Public-health reviews"
+        },
+        {
+          "arg": "Some players withdraw from face-to-face life and feel more isolated.",
+          "claim": "Problem gaming can hurt social life.",
+          "evidence": "Studies connect problem gaming with poorer social functioning.",
+          "reasoning": "Excessive play replaces real-world contact.",
+          "source": "Psychology studies"
+        },
+        {
+          "arg": "Loot boxes use gambling-like rewards and spending.",
+          "claim": "Loot boxes can raise gambling problems.",
+          "evidence": "Research links loot-box spending with higher problem-gambling scores.",
+          "reasoning": "Variable rewards encourage risky spending habits.",
+          "source": "Loot-box research"
+        }
+      ],
+      "con": [
+        {
+          "arg": "Many games train attention, spatial skills, and quick decisions.",
+          "claim": "Games can improve some cognitive skills.",
+          "evidence": "Training studies and meta-analyses show gains in attention and spatial ability.",
+          "reasoning": "Practice strengthens mental skills, like practice in sport.",
+          "source": "Cognition meta-analyses"
+        },
+        {
+          "arg": "Online team games require planning, communication, and leadership.",
+          "claim": "Multiplayer games can build teamwork skills.",
+          "evidence": "Studies show players coordinate and communicate to reach goals.",
+          "reasoning": "These are the same skills needed in many jobs.",
+          "source": "Teamplay studies"
+        },
+        {
+          "arg": "Games can tell powerful stories through interaction and choice.",
+          "claim": "Video games are an important art form.",
+          "evidence": "Media research shows high engagement and emotional impact from interactive stories.",
+          "reasoning": "Stories teach and connect people.",
+          "source": "Media studies"
+        },
+        {
+          "arg": "Educational games and gamified practice make learning more engaging.",
+          "claim": "Serious games can boost learning results.",
+          "evidence": "Meta-analyses report positive effects on knowledge and skills.",
+          "reasoning": "Fun practice keeps students working longer.",
+          "source": "Education meta-analyses"
+        },
+        {
+          "arg": "For many players, games are a healthy way to relax and meet friends online.",
+          "claim": "Gaming can reduce stress and build community.",
+          "evidence": "Surveys show many players use games to relax and socialize with friends worldwide.",
+          "reasoning": "Positive social time can help mood.",
+          "source": "Player surveys"
+        }
+      ]
+    },
+
+    {
+      "id": "mandatory_voting",
+      "statement": "Should everyone be required to vote in national elections?",
+      "pro": [
+        {
+          "arg": "When voting is required, almost everyone takes part, so the result represents the whole country.",
+          "claim": "Compulsory voting increases turnout a lot.",
+          "evidence": "Australia usually has around 90% voter turnout with compulsory voting.",
+          "reasoning": "More voices make stronger results.",
+          "source": "Australia electoral data"
+        },
+        {
+          "arg": "Parties must speak to all citizens, not just the ones who usually vote.",
+          "claim": "Required voting makes policy more inclusive.",
+          "evidence": "Countries with compulsory voting see broader participation across groups.",
+          "reasoning": "Leaders have to consider everyone.",
+          "source": "Comparative elections research"
+        },
+        {
+          "arg": "Voting becomes a normal habit for life.",
+          "claim": "Compulsory voting builds civic habits.",
+          "evidence": "Adopting compulsory voting produces large turnout jumps and stable participation.",
+          "reasoning": "Regular action creates a routine.",
+          "source": "Turnout studies"
+        },
+        {
+          "arg": "Many nations already use some form of required voting.",
+          "claim": "This policy is not an experiment.",
+          "evidence": "Dozens of countries have compulsory voting rules.",
+          "reasoning": "There is international experience to learn from.",
+          "source": "International IDEA datasets"
+        },
+        {
+          "arg": "People trust results more if almost everyone voted.",
+          "claim": "High turnout increases legitimacy.",
+          "evidence": "Research links broad participation to higher trust in outcomes.",
+          "reasoning": "Inclusion builds acceptance.",
+          "source": "Democracy surveys"
+        }
+      ],
+      "con": [
+        {
+          "arg": "In a free society, people should also have the right to not vote as a political message.",
+          "claim": "Freedom includes the freedom to abstain.",
+          "evidence": "Civil-liberties groups argue that forced voting limits free expression.",
+          "reasoning": "Rights include saying 'no.'",
+          "source": "Civil-liberties positions"
+        },
+        {
+          "arg": "Forcing uninterested people may add many random or poorly informed votes.",
+          "claim": "Quality of decisions may not improve.",
+          "evidence": "Scholars warn about 'donkey voting' and low-information choices under compulsion.",
+          "reasoning": "More votes do not always mean better choices.",
+          "source": "Elections scholarship"
+        },
+        {
+          "arg": "Tracking and fining non-voters takes money and administration.",
+          "claim": "Enforcement costs can be high.",
+          "evidence": "Systems must check who voted and process penalties.",
+          "reasoning": "Funds might be better used to improve access.",
+          "source": "Policy analyses"
+        },
+        {
+          "arg": "Fines can hit the poor or sick who miss voting for real reasons.",
+          "claim": "Compulsion can be unfair to vulnerable groups.",
+          "evidence": "Penalties tend to hurt people with fewer resources.",
+          "reasoning": "Make voting easier instead of punishing.",
+          "source": "Equity critiques"
+        },
+        {
+          "arg": "Some people will just pick any name to avoid a fine.",
+          "claim": "Compulsory voting can increase random choices.",
+          "evidence": "Reports note ballot-order effects and random selection under pressure.",
+          "reasoning": "This does not improve democracy.",
+          "source": "Election behavior studies"
+        }
+      ]
+    },
+
+    {
+      "id": "lower_age_16",
+      "statement": "Should the legal age for drinking and smoking be lowered to 16?",
+      "pro": [
+        {
+          "arg": "In several European countries, young people can legally drink beer or wine at age 16.",
+          "claim": "Age rules already differ across countries.",
+          "evidence": "Multiple EU nations allow some alcohol at 16 (varies by country and drink type).",
+          "reasoning": "Some societies teach responsible use earlier.",
+          "source": "EU alcohol-age maps"
+        },
+        {
+          "arg": "Learning to drink slowly with family can be safer than secret binge drinking with friends.",
+          "claim": "Supervised drinking may reduce risky behavior.",
+          "evidence": "Countries with family-style drinking report different teen patterns from strict '21-only' systems.",
+          "reasoning": "Guidance can be safer than banning.",
+          "source": "Comparative public-health notes"
+        },
+        {
+          "arg": "Honest education about risks usually works better than just saying 'don’t do it.'",
+          "claim": "Education reduces harm more than prohibition.",
+          "evidence": "Prevention programs show better long-term results than abstinence-only messages.",
+          "reasoning": "Knowledge supports safer choices.",
+          "source": "Public-health reviews"
+        },
+        {
+          "arg": "At 16, many young people already drive, work, and pay taxes.",
+          "claim": "Some adult responsibilities already start at 16.",
+          "evidence": "Law and practice give 16–17-year-olds several adult duties in many countries.",
+          "reasoning": "Rights and duties should be consistent.",
+          "source": "Legal comparisons"
+        },
+        {
+          "arg": "Clear legal access can reduce black markets and unsafe products.",
+          "claim": "Lower legal age may shrink illegal supply.",
+          "evidence": "When rules are clearer, enforcement is simpler and illegal sales can drop.",
+          "reasoning": "Regulated markets are easier to control.",
+          "source": "Comparative policy notes"
+        }
+      ],
+      "con": [
+        {
+          "arg": "The brain areas for self-control and planning are still developing at 16.",
+          "claim": "Earlier alcohol/nicotine use raises health risks.",
+          "evidence": "Prefrontal cortex development continues into the 20s.",
+          "reasoning": "Younger brains are more vulnerable to harm.",
+          "source": "Neuroscience overviews"
+        },
+        {
+          "arg": "Raising the drinking age cut deaths on the road; lowering it would likely raise them again.",
+          "claim": "Higher age limits save lives in traffic.",
+          "evidence": "U.S. age-21 laws are linked to about 13% fewer alcohol-related crashes and roughly 32,000 lives saved since 1975.",
+          "reasoning": "Public safety is a strong reason to keep higher ages.",
+          "source": "NHTSA/CDC summaries"
+        },
+        {
+          "arg": "Early smoking or drinking is tied to stronger addiction and long-term disease.",
+          "claim": "Earlier starts increase addiction and illness.",
+          "evidence": "Early use is linked to higher later cancer and heart risks.",
+          "reasoning": "Delaying first use reduces harm.",
+          "source": "Longitudinal health studies"
+        },
+        {
+          "arg": "Allowing alcohol and tobacco at 16 would likely bring more discipline and health problems into schools.",
+          "claim": "Lowering the age increases school-based problems.",
+          "evidence": "Youth substance use correlates with more absences and lower grades.",
+          "reasoning": "Health risks spill over into learning.",
+          "source": "Education-health research"
+        },
+        {
+          "arg": "Shops, police, and schools would face more ID checks and enforcement issues.",
+          "claim": "Lower limits create practical enforcement problems.",
+          "evidence": "Experience shows more disputes and workload when age lines move down.",
+          "reasoning": "Systems may be overloaded.",
+          "source": "Policy impact notes"
+        }
+      ]
+    },
+
+    {
+      "id": "four_day_week",
+      "statement": "Should a four-day work week (or school week) become the new standard?",
+      "pro": [
+        {
+          "arg": "Many companies kept or improved results when they moved to four days.",
+          "claim": "Productivity can hold or rise with four days.",
+          "evidence": "In the UK 2022 pilot, 92% of 61 companies kept the four-day week; revenue stayed the same or improved.",
+          "reasoning": "Focused hours can match or beat five days.",
+          "source": "UK four-day pilot"
+        },
+        {
+          "arg": "Shorter weeks reduce stress and burnout for many workers.",
+          "claim": "Four days improves well-being.",
+          "evidence": "UK pilot results: stress down 39%, burnout down 71%.",
+          "reasoning": "More rest leads to better health.",
+          "source": "UK four-day pilot"
+        },
+        {
+          "arg": "Large national trials showed success without hurting output.",
+          "claim": "Public-sector tests can work well.",
+          "evidence": "Iceland trials showed same or better productivity and better work–life balance.",
+          "reasoning": "Big tests matter more than small anecdotes.",
+          "source": "Iceland national trials"
+        },
+        {
+          "arg": "One less day of commuting and building use saves money and energy.",
+          "claim": "Four days is greener and cheaper.",
+          "evidence": "Pilot summaries report lower energy use and fewer trips.",
+          "reasoning": "Closing one day cuts costs and emissions.",
+          "source": "Pilot summaries"
+        },
+        {
+          "arg": "A four-day week helps companies hire and keep staff.",
+          "claim": "Better schedules improve recruitment and retention.",
+          "evidence": "Pilot firms reported lower turnover and easier hiring.",
+          "reasoning": "People want better balance.",
+          "source": "Pilot outcomes"
+        }
+      ],
+      "con": [
+        {
+          "arg": "To fit 5 days of work into 4 days, days often become 10 hours long, which is tiring.",
+          "claim": "Longer days can cancel the benefits.",
+          "evidence": "Reviews warn that productivity gains are not universal and fatigue can rise.",
+          "reasoning": "Very long days reduce focus and health.",
+          "source": "Workplace studies"
+        },
+        {
+          "arg": "Hospitals, emergency services, and shops still need full coverage.",
+          "claim": "Many sectors cannot switch easily.",
+          "evidence": "24/7 services often need extra hires to maintain service levels.",
+          "reasoning": "Coverage gaps are costly and risky.",
+          "source": "Sector reports"
+        },
+        {
+          "arg": "Parents need childcare on the extra day off, which is expensive.",
+          "claim": "A four-day school week creates new childcare problems.",
+          "evidence": "School policy briefs show small savings (≈0.4–2.5%) but added family costs.",
+          "reasoning": "Money saved by schools may be paid by families.",
+          "source": "School policy briefs"
+        },
+        {
+          "arg": "Less class time can reduce learning for some students.",
+          "claim": "Four-day schools risk lower test scores.",
+          "evidence": "Multi-state studies find small–moderate negative effects in some districts.",
+          "reasoning": "Time on task still matters.",
+          "source": "Education studies"
+        },
+        {
+          "arg": "Results change by age, subject, and workplace.",
+          "claim": "Context decides success or failure.",
+          "evidence": "Some groups show minimal changes; others show declines.",
+          "reasoning": "One model does not fit all.",
+          "source": "Regional comparisons"
+        }
+      ]
+    },
+
+    {
+      "id": "gene_editing_prevent_disease",
+      "statement": "Should genetic editing of humans be allowed, even if it's just to prevent disease?",
+      "pro": [
+        {
+          "arg": "Gene editing can fix the cause of some serious inherited diseases.",
+          "claim": "Editing can remove disease at its source.",
+          "evidence": "In Dec 2023, the first CRISPR therapy for sickle-cell disease was approved; many patients are now free from pain crises.",
+          "reasoning": "Preventing disease is better than lifelong treatment.",
+          "source": "FDA 2023 approval"
+        },
+        {
+          "arg": "Millions live with rare genetic diseases that might be helped by editing.",
+          "claim": "Editing could help many families.",
+          "evidence": "There are about 7,000 rare diseases affecting millions of people.",
+          "reasoning": "Even small per-disease numbers add up to a large total.",
+          "source": "Rare-disease registries"
+        },
+        {
+          "arg": "Fixing a single DNA error can protect health for a lifetime.",
+          "claim": "Editing can give longer, healthier lives.",
+          "evidence": "Early trials for single-gene disorders show strong results.",
+          "reasoning": "One correction can last for life.",
+          "source": "Clinical trial summaries"
+        },
+        {
+          "arg": "Most people support gene editing to prevent serious disease but not to change looks or intelligence.",
+          "claim": "Public support is higher for disease prevention.",
+          "evidence": "Surveys show much higher approval for medical use than for enhancement.",
+          "reasoning": "Health protection is widely accepted as ethical.",
+          "source": "Public opinion surveys"
+        },
+        {
+          "arg": "Editing tools are getting more precise every year.",
+          "claim": "Safety is improving quickly.",
+          "evidence": "New methods reduce off-target edits and improve control.",
+          "reasoning": "Better tools mean lower risk over time.",
+          "source": "Genome-editing reviews"
+        }
+      ],
+      "con": [
+        {
+          "arg": "Even with better tools, edits can still hit the wrong place in DNA or create hidden errors.",
+          "claim": "Safety risks remain and must be studied long-term.",
+          "evidence": "Researchers still find off-target changes and some large structural DNA changes in tests.",
+          "reasoning": "Small mistakes can have big health effects later.",
+          "source": "CRISPR risk papers"
+        },
+        {
+          "arg": "Very expensive treatments could be available only to rich families.",
+          "claim": "Editing may increase health inequality.",
+          "evidence": "Advanced gene therapies are extremely costly today.",
+          "reasoning": "Access would not be fair without support.",
+          "source": "Health-economics reports"
+        },
+        {
+          "arg": "If allowed, some people will want to edit for non-medical reasons like height or intelligence.",
+          "claim": "There is a 'designer baby' risk.",
+          "evidence": "Only about 20% of people support editing for such traits.",
+          "reasoning": "Clear rules are needed to stop misuse.",
+          "source": "Opinion polls"
+        },
+        {
+          "arg": "We do not yet know the long-term results for future children and future generations.",
+          "claim": "Editing needs many years of follow-up.",
+          "evidence": "Experts call for long monitoring after edits.",
+          "reasoning": "Permanent DNA changes require caution.",
+          "source": "Clinical guidance"
+        },
+        {
+          "arg": "If editing becomes normal, society may accept disabled people less.",
+          "claim": "Editing could increase stigma against disability.",
+          "evidence": "Ethics groups warn about reduced acceptance if 'normal' genes are required.",
+          "reasoning": "Policy must protect inclusion and respect.",
+          "source": "Bioethics statements"
+        }
+      ]
+    },
+
+    {
+      "id": "fund_museums_art",
+      "statement": "Should governments provide funding for museums and public art?",
+      "pro": [
+        {
+          "arg": "Arts and culture create many jobs and add a lot to the economy.",
+          "claim": "Culture is a real economic sector.",
+          "evidence": "In 2023, arts and culture were about 4.2% of U.S. GDP (~$1.17 trillion).",
+          "reasoning": "Public support helps a large industry.",
+          "source": "National economic reports (2023)"
+        },
+        {
+          "arg": "Public funding keeps museums affordable and open for everyone, not only the rich.",
+          "claim": "Funding improves access to culture.",
+          "evidence": "Museums support hundreds of thousands of jobs and serve schools and tourists.",
+          "reasoning": "Culture should be for all citizens.",
+          "source": "Museum associations"
+        },
+        {
+          "arg": "Many people want museums: top museums attract millions each year.",
+          "claim": "High demand justifies public support.",
+          "evidence": "The Louvre had about 8.9 million visitors in 2023.",
+          "reasoning": "Popular public goods deserve funding.",
+          "source": "Museum attendance stats"
+        },
+        {
+          "arg": "Public art improves city spaces and can help local business.",
+          "claim": "Art projects can pay back locally.",
+          "evidence": "City case studies show more foot traffic and sales near public art.",
+          "reasoning": "Better streets attract visitors and spending.",
+          "source": "City impact reports"
+        },
+        {
+          "arg": "Many countries already fund culture; it is normal public policy.",
+          "claim": "Government support is common internationally.",
+          "evidence": "Some European nations spend more on culture per person than the UK or US.",
+          "reasoning": "We can learn from their systems.",
+          "source": "International comparisons"
+        }
+      ],
+      "con": [
+        {
+          "arg": "When money is tight, governments should pay for essentials like hospitals, roads, and schools first.",
+          "claim": "Basic services should be the priority.",
+          "evidence": "Budget reports show arts are often cut during financial stress.",
+          "reasoning": "People need health and safety before culture.",
+          "source": "Budget reports"
+        },
+        {
+          "arg": "Museums can also use ticket sales and private donations to survive without public money.",
+          "claim": "Private funding can support culture.",
+          "evidence": "Many museums raise large donations every year.",
+          "reasoning": "Public funds may not always be needed.",
+          "source": "Museum finance reports"
+        },
+        {
+          "arg": "It is hard for government to decide fairly which art is 'good' or 'important' to fund.",
+          "claim": "Public funding can be subjective or unfair.",
+          "evidence": "Funding choices often cause public disputes.",
+          "reasoning": "Taste differs; conflict is likely.",
+          "source": "Arts policy debates"
+        },
+        {
+          "arg": "Some big museums still have fewer visitors than before the pandemic.",
+          "claim": "Funding should match real demand.",
+          "evidence": "Several major museums report attendance below 2019 levels.",
+          "reasoning": "Spending should follow use.",
+          "source": "Post-pandemic stats"
+        },
+        {
+          "arg": "Public art can upset taxpayers who do not like a piece but still have to pay for it.",
+          "claim": "Compulsory funding can create conflict.",
+          "evidence": "There are many cases of backlash against funded works seen as offensive or wasteful.",
+          "reasoning": "Voluntary support avoids forcing tastes on others.",
+          "source": "Media reports"
+        }
+      ]
+    }
+  ]
+};
+/* ===================== END OF DB ===================== */
+
+/* =========================================================
+   APP STATE & HELPERS
+   =======================================================*/
+const qs = s=>document.querySelector(s);
+const byId = id=>document.getElementById(id);
+
+const state = {
+  topicId: null,
+  stage: 'landing',
+  scaffold: false,
+  shuffle: true,
+  classifyIndex: 0,
+  classifyComplete: false,
+  queue: [],
+  collectedFor: [],
+  collectedAgainst: [],
+  chosenSide: null,
+  ranks: {},
+  lockedOrder: [],
+  counterIndex: 0
+};
+
+function save(){
+  if(!state.topicId) return;
+  const key = 'debate_' + state.topicId;
+  localStorage.setItem(key, JSON.stringify({
+    scaffold: state.scaffold,
+    shuffle: state.shuffle,
+    stage: state.stage,
+    collectedFor: state.collectedFor,
+    collectedAgainst: state.collectedAgainst,
+    chosenSide: state.chosenSide,
+    ranks: state.ranks,
+    lockedOrder: state.lockedOrder,
+    classifyIndex: state.classifyIndex,
+    classifyComplete: state.classifyComplete,
+    counterIndex: state.counterIndex
+  }));
+}
+function load(topicId){
+  const key = 'debate_' + topicId;
+  const raw = localStorage.getItem(key);
+  if(!raw) return null;
+  try{ return JSON.parse(raw); }catch{ return null; }
+}
+function clearTopic(topicId){ localStorage.removeItem('debate_' + topicId); }
+
+/* =========================================================
+   RENDER: LANDING
+   =======================================================*/
+function renderLanding(){
+  state.stage='landing';
+  showSection('landing');
+  byId('topicBadge').textContent = 'No topic';
+
+  const grid = byId('topicGrid');
+  grid.innerHTML = '';
+  DB.topics.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'topic-tile';
+    el.innerHTML = `
+      <div class="topic-dot" style="background:${pickDot()}"></div>
+      <div>
+        <div class="topic-title">${t.statement}</div>
+        <div class="topic-sub muted">${(t.pro?.length||0) + (t.con?.length||0)} arguments • with CER</div>
+      </div>`;
+    el.addEventListener('click', ()=> selectTopic(t.id));
+    grid.appendChild(el);
+  });
+
+  const sel = byId('topicSelect');
+  sel.innerHTML = `<option value="">— Select a topic —</option>` + DB.topics.map(t=>`<option value="${t.id}">${t.statement}</option>`).join('');
+  byId('startBtn').onclick = ()=>{
+    const id = sel.value || DB.topics[0]?.id;
+    if(id) selectTopic(id);
+  };
+
+  byId('scaffoldToggle').checked = state.scaffold;
+  byId('shuffleToggle').checked = state.shuffle;
+}
+
+function selectTopic(id){
+  state.topicId = id;
+  const t = getTopic();
+  byId('topicBadge').textContent = t.statement;
+
+  const saved = load(id);
+  if(saved){
+    Object.assign(state, saved, {topicId:id});
+  } else {
+    state.scaffold = byId('scaffoldToggle').checked;
+    state.shuffle = byId('shuffleToggle').checked;
+    setupClassifyQueue();
+  }
+  save();
+  renderClassify();
+}
+
+/* =========================================================
+   STAGE 1: CLASSIFY
+   =======================================================*/
+function setupClassifyQueue(){
+  const t = getTopic();
+  const items = [];
+  t.pro.forEach((p, i)=> items.push({text:p.arg, side:'pro', i}));
+  t.con.forEach((c, i)=> items.push({text:c.arg, side:'con', i}));
+  if(state.shuffle) shuffle(items);
+  state.queue = items;
+  state.collectedFor = [];
+  state.collectedAgainst = [];
+  state.classifyIndex = 0;
+  state.classifyComplete = false;
+}
+
+function renderClassify(){
+  state.stage='classify'; save();
+  showSection('classify');
+  const t = getTopic();
+  byId('topicBadge').textContent = t.statement;
+
+  const current = state.queue[state.classifyIndex];
+  const prompt = byId('argPrompt');
+  const help = byId('helpBlock');
+
+  const renderItem = (x, idx)=> {
+    const cls = state.classifyComplete
+      ? (x.correct ? 'col-item correct' : 'col-item incorrect')
+      : 'col-item';
+    return `<div class="${cls}"><span class="chip">#${idx+1}</span> ${x.text}</div>`;
+  };
+  byId('colFor').innerHTML = state.collectedFor.map(renderItem).join('');
+  byId('colAgainst').innerHTML = state.collectedAgainst.map(renderItem).join('');
+
+  if(!state.classifyComplete && current){
+    prompt.textContent = current.text;
+    help.innerHTML = buildHelpHTML(t, current.text);
+    byId('btnFor').disabled = false;
+    byId('btnAgainst').disabled = false;
+    byId('skipBtn').disabled = false;
+    byId('toOrdering').disabled = !(state.collectedFor.length + state.collectedAgainst.length >= state.queue.length);
+  } else {
+    prompt.textContent = "Answer key revealed — green = correct, red = incorrect.";
+    help.innerHTML = `<div class="answer-key-note">All arguments are placed. Review your choices, then continue.</div>`;
+    byId('btnFor').disabled = true;
+    byId('btnAgainst').disabled = true;
+    byId('skipBtn').disabled = true;
+    byId('toOrdering').disabled = false;
+  }
+
+  byId('btnFor').onclick = ()=> classify('pro');
+  byId('btnAgainst').onclick = ()=> classify('con');
+  byId('skipBtn').onclick = ()=> { advanceClassify(); renderClassify(); };
+  byId('restartClassify').onclick = ()=>{ setupClassifyQueue(); renderClassify(); };
+  byId('toOrdering').onclick = ()=> renderOrdering();
+  byId('backToLanding').onclick = ()=> renderLanding();
+}
+
+function classify(sideChosen){
+  if(state.classifyComplete) return;
+  const current = state.queue[state.classifyIndex];
+  if(!current) return;
+
+  const tagged = { ...current, userSide: sideChosen, correct: (sideChosen === current.side) };
+  if(sideChosen==='pro') state.collectedFor.push(tagged);
+  else state.collectedAgainst.push(tagged);
+
+  advanceClassify();
+  save();
+  renderClassify();
+}
+
+function advanceClassify(){
+  if(state.classifyIndex < state.queue.length - 1){
+    state.classifyIndex++;
+  } else {
+    state.classifyComplete = true;
+  }
+}
+
+/* =========================================================
+   STAGE 2: ORDERING
+   =======================================================*/
+function renderOrdering(){
+  state.stage='ordering'; save();
+  showSection('ordering');
+  const t = getTopic();
+  byId('topicBadge').textContent = t.statement;
+
+  byId('pickFor').onclick = ()=> { state.chosenSide='pro'; state.ranks={}; drawOrderCards(); };
+  byId('pickAgainst').onclick = ()=> { state.chosenSide='con'; state.ranks={}; drawOrderCards(); };
+  byId('backToClassify').onclick = ()=> renderClassify();
+  byId('clearRanks').onclick = ()=> { state.ranks={}; drawOrderCards(); };
+  byId('lockOrder').onclick = ()=>{
+    state.lockedOrder = getChosenList().map((item, idx)=> ({...item, _idx:idx}))
+      .sort((a,b)=> (state.ranks[a._idx]||999) - (state.ranks[b._idx]||999));
+    save();
+    renderPractice();
+  };
+
+  if(!state.chosenSide){
+    state.chosenSide = (state.collectedFor.length >= state.collectedAgainst.length) ? 'pro' : 'con';
+  }
+  drawOrderCards();
+}
+
+function getChosenList(){
+  const t = getTopic();
+  const sideKey = state.chosenSide || 'pro';
+  return (sideKey==='pro') ? t.pro : t.con;
+}
+function drawOrderCards(){
+  const list = getChosenList();
+  const wrap = byId('orderList');
+  wrap.innerHTML = '';
+
+  list.forEach((item, idx)=>{
+    const card = document.createElement('div');
+    card.className = 'order-card';
+    card.innerHTML = `
+      <div class="order-head">
+        <div style="font-weight:600">${item.arg}</div>
+        <select class="order-select" data-idx="${idx}">
+          <option value="">Rank…</option>
+          <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+        </select>
+      </div>
+      <div class="claim">Claim: ${item.claim}</div>
+      <div class="ev"><b>Evidence:</b> ${item.evidence}</div>
+      <div class="help">Reasoning: ${item.reasoning}</div>
+      <div class="muted" style="margin-top:6px; font-size:13px;">Source: ${item.source || '—'}</div>
+    `;
+    wrap.appendChild(card);
+  });
+
+  wrap.querySelectorAll('select.order-select').forEach(sel=>{
+    sel.value = state.ranks[sel.dataset.idx] || '';
+    sel.addEventListener('change', ()=>{
+      const val = sel.value;
+      Object.keys(state.ranks).forEach(k=>{ if(state.ranks[k]==val) delete state.ranks[k]; });
+      if(val) state.ranks[sel.dataset.idx] = +val; else delete state.ranks[sel.dataset.idx];
+      save();
+      updateLockButton();
+    });
+  });
+  updateLockButton();
+}
+function updateLockButton(){
+  const hasAll = [0,1,2,3,4].every(i => state.ranks[i]);
+  byId('lockOrder').disabled = !hasAll;
+}
+
+/* =========================================================
+   STAGE 3: PRACTICE
+   =======================================================*/
+function renderPractice(){
+  state.stage='practice'; save();
+  showSection('practice');
+  const t = getTopic();
+  byId('topicBadge').textContent = t.statement;
+
+  const counter = (state.chosenSide==='pro') ? t.con : t.pro;
+  state.counterIndex = Math.min(state.counterIndex || 0, counter.length-1);
+
+  function drawCounter(){
+    const idx = state.counterIndex;
+    const item = counter[idx];
+
+    byId('counterArg').textContent = item.arg;
+    const roundEV = byId('counterEV');
+    roundEV.innerHTML = `<b>Evidence:</b> ${item.evidence}<br/><b>Claim:</b> ${item.claim}`;
+    roundEV.style.display = 'none';
+    byId('roundLabel').textContent = 'Round A — Counter-argument first';
+    byId('revealBtn').disabled = false;
+
+    const pct = ((idx) / (counter.length-1)) * 100;
+    byId('progBar').style.width = (counter.length>1 ? pct : 100) + '%';
+  }
+  drawCounter();
+
+  const list = state.lockedOrder;
+  byId('orderedList').innerHTML = list.map((it,i)=>`
+    <div class="col-item"><span class="chip">${i+1}</span>
+      <div><b>${it.arg}</b><div class="muted" style="font-size:13px">Claim: ${it.claim}</div></div>
+    </div>`).join('');
+
+  byId('revealBtn').onclick = ()=>{
+    const ev = byId('counterEV');
+    if(ev.style.display==='none'){
+      ev.style.display='block';
+      byId('roundLabel').textContent = 'Round B — Evidence + Claim (for the same argument)';
+      byId('revealBtn').disabled = true;
+    }
+  };
+  byId('nextCounter').onclick = ()=>{
+    const counterList = (state.chosenSide==='pro') ? t.con : t.pro;
+    state.counterIndex = (state.counterIndex + 1) % counterList.length;
+    save(); renderPractice();
+  };
+  byId('backToOrdering').onclick = ()=> renderOrdering();
+  byId('restartAll').onclick = ()=>{
+    clearTopic(state.topicId);
+    setupClassifyQueue();
+    renderClassify();
+  };
+  byId('toLanding').onclick = ()=> renderLanding();
+}
+
+/* =========================================================
+   UTILITIES
+   =======================================================*/
+function showSection(id){
+  ['landing','classify','ordering','practice'].forEach(s=>{
+    byId(s).style.display = (s===id)?'block':'none';
+  });
+}
+function getTopic(){ return DB.topics.find(t=> t.id===state.topicId) || DB.topics[0]; }
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function pickDot(){
+  const dots = [ 'var(--secondary-500)', 'var(--primary-500)', 'var(--accent-500)' ];
+  return dots[Math.floor(Math.random()*dots.length)];
+}
+function buildHelpHTML(topic, currentText){
+  const all = [...(topic.pro||[]), ...(topic.con||[])];
+  const found = all.find(x=> x.arg === currentText);
+  const simple = found ? (found.reasoning || '') : 'Decide if this supports the statement or goes against it.';
+  const gl = (topic.glossary || []).slice(0,5).map(g=>`<span class="pill">${g}</span>`).join(' ');
+  return `<div class="muted" style="margin-top:8px"><b>Help:</b> ${simple}</div><div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap">${gl}</div>`;
+}
+
+/* =========================================================
+   INIT
+   =======================================================*/
+document.addEventListener('DOMContentLoaded', ()=>{
+  byId('scaffoldToggle').addEventListener('change', (e)=>{ state.scaffold = e.target.checked; save(); });
+  byId('shuffleToggle').addEventListener('change', (e)=>{ state.shuffle = e.target.checked; save(); });
+  byId('resetBtn').onclick = ()=>{
+    if(!state.topicId) return;
+    clearTopic(state.topicId);
+    setupClassifyQueue();
+    renderClassify();
+  };
+  renderLanding();
+});
+</script>
+</body>
+</html>
